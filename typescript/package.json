@@ -1,0 +1,42 @@
+{
+  "name": "@bmartins95/observability",
+  "version": "0.1.0",
+  "description": "Browser client for AWS-native monitoring: request ids and front-end error reporting",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bmartins95/observability.git",
+    "directory": "typescript"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@vitest/coverage-v8": "^4.1.9",
+    "eslint": "^9",
+    "eslint-plugin-security": "^4.0.1",
+    "jsdom": "^29.1.1",
+    "typescript": "^5",
+    "typescript-eslint": "^8.62.0",
+    "vitest": "^4.1.9"
+  }
+}

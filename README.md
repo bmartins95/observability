@@ -12,6 +12,9 @@ The libraries only write to stdout and to your app's own backend. CloudWatch tur
 | Folder | Package | For |
 |---|---|---|
 | `python/` | `bmartins95-observability` (import `observability`) | Python backends and Lambda jobs (ASGI apps such as FastAPI) |
+| `typescript/` | `@bmartins95/observability` | Browser apps (no framework dependency) |
+
+Both packages share one version. The git tag `vX.Y.Z` publishes the npm package, and pip installs the Python package from that same tag.
 
 ## The contract
 
@@ -174,11 +177,84 @@ scrub(text, limit=500)   # see below
 - masks e-mails, `0x…` addresses and hashes, and base58 addresses
 - truncates the text to `limit`
 
+## TypeScript (browser)
+
+### Install
+
+The package is on GitHub Packages. Add this to the app's `.npmrc`, with `NODE_AUTH_TOKEN` set to a token that can read packages. In GitHub Actions, the workflow's own `GITHUB_TOKEN` works once the package grants the app's repository access.
+
+```
+@bmartins95:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+```
+npm install @bmartins95/observability
+```
+
+### Send a request id on every API call
+
+```ts
+import { createRequestId, REQUEST_ID_HEADER } from '@bmartins95/observability';
+
+const requestId = createRequestId();
+const res = await fetch(url, { headers: { [REQUEST_ID_HEADER]: requestId } });
+```
+
+Keep the id with any failure you show or record. It's the key that finds the matching backend lines. Your backend's CORS must list `X-Request-Id` in its exposed headers if the browser needs to read the echoed value.
+
+### Report front-end errors
+
+```ts
+import { installErrorReporting } from '@bmartins95/observability';
+
+const reporter = installErrorReporting({
+  endpoint: `${BACKEND_URL}/api/client-errors`,
+  app: 'datum',
+  release: import.meta.env.VITE_RELEASE,         // for example the git SHA
+  getHeaders: async () => ({ Authorization: `Bearer ${await getToken()}` }),
+});
+
+reporter.report(error, { kind: 'boundary', requestId });  // from an error boundary
+```
+
+`installErrorReporting` listens for uncaught errors and unhandled promise rejections. It POSTs one JSON report per distinct error, with `keepalive`, so a report still goes out while the page unloads. The report has these fields:
+- `app`, `release` and `kind` (`error`, `unhandledrejection` or `boundary`)
+- `message` (at most 500 characters) and `stack` (at most 4,000)
+- `route`: the path only, never the query string
+- `userAgent`
+- `requestId`, when there is one
+
+Before sending, `scrub` masks e-mails and addresses, and the reporter stops after `maxReports` (default 10) per page load. If `getHeaders` throws, for example because the visitor is signed out, the report goes without them. A failed send is dropped rather than reported, so it can't loop.
+
+**The app's backend owns the endpoint.** It should:
+- accept a report with or without auth
+- cap the body (8 KB is plenty)
+- `scrub` the text again
+- hash the user id from the token with `hash_user`
+- call `report_error("web", "client_error", **fields)`
+
+That emits `Errors{Source=web}` and keeps every event inside the app's own AWS account.
+
 ## Development
 
 ```
 cd python
 uv run --python 3.12 --extra test pytest --cov
+
+cd typescript
+npm ci && npm run coverage
 ```
 
-Coverage must stay at 90% or more; CI fails below it.
+Coverage must stay at 90% or more in both; CI fails below it.
+
+On Windows, App Control can block freshly installed native binaries (Vitest's rolldown binding). If so, run the TypeScript tests in a container:
+
+```
+docker run --rm -v "$PWD/typescript:/src:ro" -w /work node:20 sh -c "cp -r /src/. . && rm -rf node_modules && npm ci && npm run coverage"
+```
+
+## Releasing
+
+1. Bump `python/pyproject.toml` and `typescript/package.json` to the same version, in a PR.
+2. After it merges, tag `master` with `vX.Y.Z` and push the tag. The Publish workflow checks both versions match the tag, runs both test suites, and publishes the npm package.
