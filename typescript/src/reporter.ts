@@ -1,4 +1,4 @@
-import { scrub } from './scrub';
+import { scrub } from './scrub.js';
 
 export const MAX_MESSAGE = 500;
 export const MAX_STACK = 4000;

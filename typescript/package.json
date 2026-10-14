@@ -1,6 +1,6 @@
 {
   "name": "@bmartins95/observability",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Browser client for AWS-native monitoring: request ids and front-end error reporting",
   "type": "module",
   "repository": {
@@ -27,7 +27,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "smoke": "node -e \"import('./dist/index.js').catch(e => { console.error(e); process.exit(1); })\""
   },
   "devDependencies": {
     "@types/node": "^20",

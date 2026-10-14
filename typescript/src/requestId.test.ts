@@ -1,4 +1,4 @@
-import { createRequestId, REQUEST_ID_HEADER } from './requestId';
+import { createRequestId, REQUEST_ID_HEADER } from './requestId.js';
 
 describe('createRequestId', () => {
   it('makes a fresh id the backend accepts', () => {

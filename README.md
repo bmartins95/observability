@@ -72,7 +72,7 @@ fields @timestamp, severity, message
 The repository is private, so install from a git tag. Pip reads it with your GitHub credentials. In CI, use a read-only token:
 
 ```
-bmartins95-observability @ git+https://github.com/bmartins95/observability@v0.1.0#subdirectory=python
+bmartins95-observability @ git+https://github.com/bmartins95/observability@v0.1.1#subdirectory=python
 ```
 
 ```yaml

@@ -5,8 +5,8 @@
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
-    "module": "ESNext",
-    "moduleResolution": "bundler",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "isolatedModules": true,
     "types": ["vitest/globals", "node"]
   },
