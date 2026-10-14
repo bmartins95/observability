@@ -1,4 +1,4 @@
-import { scrub } from './scrub';
+import { scrub } from './scrub.js';
 
 describe('scrub', () => {
   it('drops query strings and fragments from URLs', () => {

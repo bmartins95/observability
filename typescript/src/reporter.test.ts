@@ -1,4 +1,4 @@
-import { installErrorReporting, MAX_MESSAGE, type ErrorReporter, type ReporterOptions } from './reporter';
+import { installErrorReporting, MAX_MESSAGE, type ErrorReporter, type ReporterOptions } from './reporter.js';
 
 const fetchMock = vi.fn<typeof fetch>();
 let reporter: ErrorReporter | undefined;
